@@ -82,20 +82,6 @@ jobs:
             echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Generate custom feature patch
-        if: steps.check.outputs.update == 'true'
-        run: |
-          git diff "${{ steps.baseline.outputs.sha }}" HEAD \
-            -- . ':(exclude).github' ':(exclude).gitattributes' \
-               ':(exclude)patches-bundle.json' ':(exclude)Dockerfile' \
-               ':(exclude)dist' \
-            > /tmp/custom.patch
-          if [ ! -s /tmp/custom.patch ]; then
-            echo "::error::Generated patch is empty — nothing to apply?"
-            exit 1
-          fi
-          echo "Patch size: $(wc -l < /tmp/custom.patch) lines"
-
       - name: Fetch upstream release content
         if: steps.check.outputs.update == 'true'
         run: |
@@ -111,9 +97,16 @@ jobs:
           # current main HEAD as its parent and the push stays a fast-forward.
           git read-tree -u --reset "refs/tags/${{ steps.check.outputs.tag }}^{tree}"
 
-      - name: Apply custom patch (3-way)
+      - name: Apply custom changes (semantic script)
         if: steps.check.outputs.update == 'true'
-        run: git apply --3way /tmp/custom.patch
+        # The script declares each custom change as an anchored insert/replace
+        # and fails with an explicit error if an anchor no longer matches —
+        # much more robust than replaying a text diff, and no conflict markers.
+        # The vanilla read-tree above wiped scripts/ from the working tree, so
+        # restore it from the previous custom commit first.
+        run: |
+          git checkout HEAD~1 -- scripts
+          python3 scripts/apply_custom_changes.py
 
       - name: Sanity check the custom settings survived
         if: steps.check.outputs.update == 'true'
@@ -146,12 +139,14 @@ jobs:
         if: steps.check.outputs.update == 'true'
         run: |
           # Replay the custom source changes on top of the new baseline.
-          git apply --3way /tmp/custom.patch
+          python3 scripts/apply_custom_changes.py
+          # Restore scripts/ too: the vanilla read-tree above removed it from
+          # index + working tree (upstream has no scripts/ directory).
           # Wipe upstream's CI infra and restore ours (upstream ships its own
           # .github with workflows we do not want, so a plain checkout of
           # overlapping paths is not enough — remove the whole trees first).
           git rm -rq --ignore-unmatch .github .gitattributes patches-bundle.json Dockerfile
-          git checkout HEAD~1 -- .github .gitattributes patches-bundle.json Dockerfile
+          git checkout HEAD~1 -- .github .gitattributes patches-bundle.json Dockerfile scripts
 
       - name: Align patches-bundle.json
         if: steps.check.outputs.update == 'true'
