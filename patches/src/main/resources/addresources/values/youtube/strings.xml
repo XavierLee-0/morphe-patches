@@ -1442,7 +1442,11 @@ To show the \'Audio Track\' menu, change \'Spoof video streams\' to any client e
     <string name="morphe_miniplayer_disable_auto_move_on_scroll_summary">Keeps the miniplayer at its current position while scrolling</string>
     <string name="morphe_miniplayer_disable_drag_and_drop_title">Disable drag and drop</string>
     <string name="morphe_miniplayer_disable_drag_and_drop_summary">Prevents dragging the minimized player to different corners of the screen</string>
+    <string name="morphe_miniplayer_minimal_disable_swipe_gestures_title">Disable swipe gestures</string>
+    <string name="morphe_miniplayer_minimal_disable_swipe_gestures_summary">Disables swiping the minimal bar between the bottom and the top of the screen, and dismissing it by swiping down</string>
     <string name="morphe_miniplayer_disable_horizontal_drag_title">Disable horizontal drag gesture</string>
+    <string name="morphe_miniplayer_minimal_disable_drag_title">Disable dragging the miniplayer bar</string>
+    <string name="morphe_miniplayer_minimal_disable_drag_summary">The bar no longer follows vertical drags between the bottom and the top of the screen. Swipe up to expand and swipe down to dismiss still work.</string>
     <string name="morphe_miniplayer_disable_horizontal_drag_summary">Prevents closing the miniplayer by swiping it horizontally off-screen</string>
     <string name="morphe_miniplayer_disable_horizontal_drag_playback_title">Pause playback with horizontal drag</string>
     <string name="morphe_miniplayer_disable_horizontal_drag_playback_summary">Playback will pause when the miniplayer is dragged off screen</string>
