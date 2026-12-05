@@ -62,6 +62,12 @@ jobs:
           fi
           echo "Baseline commit: $(git log -1 --format='%h %s' "$BASE")"
           echo "sha=$BASE" >> "$GITHUB_OUTPUT"
+          # Remember the current main HEAD (pre-sync). It always carries our
+          # scripts/ and CI files; the vanilla read-tree below wipes them from
+          # index + working tree, so restore from this commit later — HEAD~1
+          # is NOT reliable (hand-made commits like the scripts commit itself
+          # may not contain everything).
+          echo "pre_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Check for new stable release
         id: check
@@ -105,7 +111,10 @@ jobs:
         # The vanilla read-tree above wiped scripts/ from the working tree, so
         # restore it from the previous custom commit first.
         run: |
-          git checkout HEAD~1 -- scripts
+          # The vanilla read-tree above wiped scripts/ from the working tree.
+          # HEAD still points at pre-sync main (this step runs before the
+          # baseline commit), which always contains scripts/.
+          git checkout HEAD -- scripts
           python3 scripts/apply_custom_changes.py
 
       - name: Sanity check the custom settings survived
@@ -146,7 +155,7 @@ jobs:
           # .github with workflows we do not want, so a plain checkout of
           # overlapping paths is not enough — remove the whole trees first).
           git rm -rq --ignore-unmatch .github .gitattributes patches-bundle.json Dockerfile
-          git checkout HEAD~1 -- .github .gitattributes patches-bundle.json Dockerfile scripts
+          git checkout "${{ steps.baseline.outputs.pre_sha }}" -- .github .gitattributes patches-bundle.json Dockerfile scripts
 
       - name: Align patches-bundle.json
         if: steps.check.outputs.update == 'true'
