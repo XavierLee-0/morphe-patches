@@ -147,15 +147,16 @@ jobs:
       - name: Re-apply custom changes and CI files
         if: steps.check.outputs.update == 'true'
         run: |
+          # The baseline read-tree wiped scripts/ from the working tree;
+          # restore it from the pre-sync commit BEFORE running the script.
+          git checkout "${{ steps.baseline.outputs.pre_sha }}" -- scripts
           # Replay the custom source changes on top of the new baseline.
           python3 scripts/apply_custom_changes.py
-          # Restore scripts/ too: the vanilla read-tree above removed it from
-          # index + working tree (upstream has no scripts/ directory).
           # Wipe upstream's CI infra and restore ours (upstream ships its own
           # .github with workflows we do not want, so a plain checkout of
           # overlapping paths is not enough — remove the whole trees first).
           git rm -rq --ignore-unmatch .github .gitattributes patches-bundle.json Dockerfile
-          git checkout "${{ steps.baseline.outputs.pre_sha }}" -- .github .gitattributes patches-bundle.json Dockerfile scripts
+          git checkout "${{ steps.baseline.outputs.pre_sha }}" -- .github .gitattributes patches-bundle.json Dockerfile
 
       - name: Align patches-bundle.json
         if: steps.check.outputs.update == 'true'
