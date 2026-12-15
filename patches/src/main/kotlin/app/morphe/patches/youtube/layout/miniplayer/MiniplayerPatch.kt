@@ -143,8 +143,6 @@ val miniplayerPatch = patch(
         preferences += SwitchPreference("morphe_miniplayer_glass", summary = true)
         preferences += SwitchPreference("morphe_miniplayer_disable_rounded_corners")
         preferences += SwitchPreference("morphe_miniplayer_disable_drag_and_drop", summary = true)
-        preferences += SwitchPreference("morphe_miniplayer_minimal_disable_swipe_gestures", summary = true)
-        preferences += SwitchPreference("morphe_miniplayer_minimal_disable_drag", summary = true)
         preferences += SwitchPreference("morphe_miniplayer_snap_to_sides", summary = true)
         preferences += SwitchPreference("morphe_miniplayer_disable_auto_move_on_scroll", summary = true)
         preferences += SwitchPreference("morphe_miniplayer_disable_horizontal_drag", summary = true)
@@ -792,7 +790,7 @@ val miniplayerPatch = patch(
         // The progress bar under the glass bar is cut to the straight bottom edge of the glass.
         SeekbarOnDrawFingerprint.method.addInstruction(
             0,
-            "invoke-static/range { p0 .. p1 }, $MINIMAL_EXTENSION_CLASS->" +
+            "invoke-static { p0, p1 }, $MINIMAL_EXTENSION_CLASS->" +
                     "clipSeekbar(Landroid/view/View;Landroid/graphics/Canvas;)V"
         )
 
