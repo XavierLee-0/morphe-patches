@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-15T01:15:25",
-  "description": "Morphe Patches 2.6.0 + custom feature: Disable swipe gestures setting for the Minimal / Minimal 2 miniplayer. Based on upstream v2.6.0.",
-  "download_url": "https://github.com/XavierLee-0/morphe-patches/releases/download/v2.6.0-custom.1/patches-2.6.0-custom.1.mpp",
+  "created_at": "2026-12-25T05:10:18",
+  "description": "Morphe Patches 2.7.0 + custom feature: Disable swipe gestures setting for the Minimal / Minimal 2 miniplayer. Based on upstream v2.7.0.",
+  "download_url": "https://github.com/XavierLee-0/morphe-patches/releases/download/v2.7.0-custom.1/patches-2.7.0-custom.1.mpp",
   "signature_download_url": "",
-  "version": "2.6.0-custom.1"
+  "version": "2.7.0-custom.1"
 }
