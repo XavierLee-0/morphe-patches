@@ -324,13 +324,6 @@ public final class MinimalMiniplayerPatch {
     private static boolean barAtTop;
 
     /**
-     * Whether the bar answers vertical swipes: moving it between the bottom and the top of
-     * the screen, and closing it with a swipe down. The close button always stays available.
-     */
-    private static final boolean SWIPE_GESTURES_ENABLED =
-            !Settings.MINIPLAYER_MINIMAL_DISABLE_SWIPE_GESTURES.get();
-
-    /**
      * The height the snackbars and the other bottom messages take, which YouTube moves its own
      * miniplayer up by.
      */
@@ -497,7 +490,7 @@ public final class MinimalMiniplayerPatch {
             controlsLayout.setClickable(true);
             controlsLayout.setContentDescription(ACCESSIBILITY_MINIPLAYER_VIEW_STRING);
             controlsLayout.setOnClickListener(v -> {
-                if (clickModernButton(modernExpandButtonRef, "expand")) return;
+                if (clickModernExpandButton()) return;
 
                 ViewGroup controls = controlsRef.get();
                 if (controls != null && controls.getParent() instanceof View floatyBar) {
@@ -524,17 +517,13 @@ public final class MinimalMiniplayerPatch {
                             if (ignoreGesture || !isPlayerMinimized()) return true;
 
                             final float draggedUp = downY - event.getRawY();
-                            final boolean draggedVertically = Math.abs(draggedUp) > slop;
 
-                            if (draggedVertically && !SWIPE_GESTURES_ENABLED) {
-                                // Swipe gestures are turned off, a vertical drag does nothing.
-                                // The bar is dismissed with its close button instead.
-                            } else if (-draggedUp > slop && !barAtTop) {
+                            if (-draggedUp > slop && !barAtTop) {
                                 closeBar();
                             } else if (draggedUp > slop && Settings.MINIPLAYER_SWIPE_UP_EXPAND.get()) {
                                 // Goes through the click, so accessibility services see it.
                                 view.performClick();
-                            } else if (draggedVertically && !Settings.MINIPLAYER_MINIMAL_DISABLE_DRAG.get()) {
+                            } else if (Math.abs(draggedUp) > slop) {
                                 // Already at the top, a drag up has nowhere to go. Nor while the bar
                                 // is animating, which can be the bar leaving before it is closed.
                                 final boolean toTop = draggedUp > 0;
@@ -1232,6 +1221,11 @@ public final class MinimalMiniplayerPatch {
                 updateVideoClip();
                 onEnd.run();
                 morphFadeFrom = 0f;
+
+                // The navigation bar can move or appear while the bar morphs in, such as on startup.
+                if (barShapeApplied && PlayerType.getCurrent() == PlayerType.WATCH_WHILE_MINIMIZED) {
+                    reapplyBarBounds();
+                }
             }
         });
 
@@ -1269,18 +1263,19 @@ public final class MinimalMiniplayerPatch {
      * Called from {@link MiniplayerPatch} for each modern overlay button that is created.
      */
     static void setModernOverlayButton(View button) {
-        if (!ENABLED) return;
-
         try {
             final int id = button.getId();
+            if (id == MODERN_MINIPLAYER_EXPAND) {
+                // Kept in place, it is the only handle on expanding the player.
+                modernExpandButtonRef = new WeakReference<>(button);
+                return;
+            }
+            if (!ENABLED) return;
+
             if (id == MODERN_MINIPLAYER_OVERLAY_ACTION_BUTTON) {
                 modernActionButtonRef = new WeakReference<>(button);
             } else if (id == MODERN_MINIPLAYER_CLOSE) {
                 modernCloseButtonRef = new WeakReference<>(button);
-            } else if (id == MODERN_MINIPLAYER_EXPAND) {
-                // Kept in place, it is the only handle on expanding the player.
-                modernExpandButtonRef = new WeakReference<>(button);
-                return;
             } else {
                 return;
             }
@@ -1350,6 +1345,15 @@ public final class MinimalMiniplayerPatch {
         }
     }
 
+    /**
+     * Expands any modern miniplayer, even if its expand button is hidden.
+     *
+     * @return If the expand button exists and handles clicks.
+     */
+    public static boolean clickModernExpandButton() {
+        return clickModernButton(modernExpandButtonRef, "expand");
+    }
+
     private static boolean clickModernButton(WeakReference<View> buttonRef, String description) {
         View button = buttonRef.get();
         if (button == null) {
@@ -1412,18 +1416,22 @@ public final class MinimalMiniplayerPatch {
 
     /**
      * YouTube asks for the bounds when the navigation bar goes away for the keyboard, which is
-     * before the keyboard is reported as shown, and does not ask again once it is.
+     * before the keyboard is reported as shown, and does not ask again once it is. The bar also
+     * follows the navigation bar of the app, whose own layout can change without the window bottom changing.
      */
     private static final ViewTreeObserver.OnGlobalLayoutListener windowLayoutListener = () -> {
-        final int windowBottom = windowBottomFor(ENABLED ? barPlayerLayout() : otherPlayerLayout());
-        if (windowBottom == lastWindowBottom) return;
-        lastWindowBottom = windowBottom;
-
-        // Not from inside the layout pass the change is reported from.
+        // The bar also follows the navigation bar of the app, which can be laid out, shown, or
+        // moved after the bar was placed, such as on startup. The window bottom alone does not
+        // change then, so the bar is placed again for every layout change.
         if (ENABLED) {
+            // Not from inside the layout pass the change is reported from.
             Utils.runOnMainThread(MinimalMiniplayerPatch::reapplyBarBounds);
             return;
         }
+
+        final int windowBottom = windowBottomFor(otherPlayerLayout());
+        if (windowBottom == lastWindowBottom) return;
+        lastWindowBottom = windowBottom;
 
         Utils.runOnMainThread(() -> {
             if (restingBounds.isEmpty() || PlayerType.getCurrent() != PlayerType.WATCH_WHILE_MINIMIZED) {
@@ -2465,7 +2473,8 @@ public final class MinimalMiniplayerPatch {
         // ripple smaller than the circle it belongs to.
         background.setPaddingMode(LayerDrawable.PADDING_MODE_STACK);
 
-        button.setBackground(background);
+        // On the video of the glass bar, the circle is drawn over the blurred video, as the player buttons.
+        button.setBackground(overVideo && GLASS ? GlassPlayerControlsPatch.toGlass(background) : background);
 
         ViewAnimations.applyPressEffect(button);
     }
