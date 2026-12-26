@@ -1,8 +1,7 @@
 {
-  "created_at": "2026-12-25T11:19:36",
-  "description": "## [2.8.0-dev.7](https://github.com/MorpheApp/morphe-patches/compare/v2.8.0-dev.6...v2.8.0-dev.7) (2026-12-25)\n\n### 🐛 Bug Fixes\n\n* **YouTube - Captions:** Prefer uploaded regional captions over auto-generated captions ([#7064](https://github.com/MorpheApp/morphe-patches/issues/7064)) ([8e2f73a](https://github.com/MorpheApp/morphe-patches/commit/8e2f73aa4b49d54a58785a8e906fc1045161c2f9))\n* **YouTube Music - Downloads:** 1080p is saved in 720p if the AV1 decoder stops at 720p ([#7058](https://github.com/MorpheApp/morphe-patches/issues/7058)) ([5374015](https://github.com/MorpheApp/morphe-patches/commit/53740150b8a4182b55931d31d1507db7c3aa17da))",
-  "download_url": "https://github.com/MorpheApp/morphe-patches/releases/download/v2.8.0-dev.7/patches-2.8.0-dev.7.mpp",
+  "created_at": "2026-12-26T06:57:44",
+  "description": "Morphe Patches 2.8.0 + custom feature: Disable swipe gestures setting for the Minimal / Minimal 2 miniplayer. Based on upstream v2.8.0.",
+  "download_url": "https://github.com/XavierLee-0/morphe-patches/releases/download/v2.8.0-custom.1/patches-2.8.0-custom.1.mpp",
   "signature_download_url": "",
-  "version": "2.8.0-dev.7",
-  "public_key": "g8Ys9leTu2yeixojeR35HrNkK6eOSLpA6nNIizRutqI="
+  "version": "2.8.0-custom.1"
 }
